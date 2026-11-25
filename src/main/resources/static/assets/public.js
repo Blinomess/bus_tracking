@@ -3,49 +3,40 @@ import { drawMap } from './route-map.js';
 
 const homeState = {};
 const normalize = text => text.trim().toLocaleLowerCase('ru').replaceAll('ё', 'е');
-const heroArt = `<svg viewBox="0 0 560 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M0 269h116q20 0 36-16l99-99q16-16 36-16h94q16 0 30-14l91-91h58" stroke="#8ab9a4" stroke-width="2"/>
-        <path d="M123 330v-54q0-13 12-25l94-94q13-13 30-13h70q22 0 22-22V71q0-20 20-20h189" stroke="#83b5a2" stroke-width="3" opacity=".65"/>
-        <path d="M7 232h178q22 0 36-14l93-93q16-16 34-16h63q20 0 32 12l36 36q12 12 29 12h52" stroke="currentColor" stroke-width="5"/>
-        <path d="M270 330v-55q0-19 14-33l29-29q13-13 30-13h78q16 0 31 15l33 33q12 12 28 12h47" stroke="#7cc3a2" stroke-width="2" stroke-dasharray="5 8"/>
-    </g>
-    <g stroke="currentColor" fill="#123c30" stroke-width="4"><circle cx="179" cy="232" r="7"/><circle cx="264" cy="175" r="7"/><circle cx="352" cy="109" r="13"/><circle cx="444" cy="122" r="7"/><circle cx="515" cy="169" r="7"/></g>
-    <circle cx="352" cy="109" r="28" stroke="#c9e88e" opacity=".45" stroke-dasharray="4 6" fill="none"/>
-</svg>`;
-
 export function showHome(initial) {
     let catalog = initial;
     let activeSearch = 0;
     const today = catalog.date;
     setPage(`
-        <section class="hero">
-            <div class="hero-art">${heroArt}</div>
-            <div class="frame hero-inner">
+        <section class="frame hero">
+            <div class="hero-content">
                 <div class="kicker">${icon('map')} Московская область</div>
                 <h1>Городские автобусы<br><span>Серпухова</span></h1>
-                <p>Найдите прямой рейс и узнайте время отправления.</p>
+                <p class="hero-lead">Найдите прямой рейс и узнайте время отправления.</p>
+                <form id="journey-form" class="panel search-panel" aria-label="Поиск поездки">
+                    <div class="search-fields">
+                        <div class="search-stops">
+                            <label class="field from-field">Откуда<input id="from" list="stop-options" placeholder="Остановка отправления" value="${escape(homeState.from)}" autocomplete="off" required></label>
+                            <button class="icon-button" id="swap" type="button" aria-label="Поменять остановки местами">${icon('swap')}</button>
+                            <label class="field to-field">Куда<input id="to" list="stop-options" placeholder="Остановка назначения" value="${escape(homeState.to)}" autocomplete="off"></label>
+                        </div>
+                        <div class="search-timing">
+                            <label class="field">Дата<input id="travel-date" type="date" value="${escape(homeState.date || today)}" required></label>
+                            <label class="field">Время<input id="travel-time" type="time" value="${escape(homeState.time || catalog.time.slice(0, 5))}" required></label>
+                            <button class="button primary search-submit" type="submit">${icon('search')} Найти</button>
+                        </div>
+                    </div>
+                    <datalist id="stop-options"></datalist>
+                    <p class="search-note">Оставьте «Куда» пустым, чтобы посмотреть отправления с остановки.</p>
+                    <p class="error" id="search-error" role="alert"></p>
+                </form>
             </div>
+            <div class="hero-visual"><img src="/assets/serpukhov-bus.jpg" width="1200" height="800" alt="" loading="lazy"></div>
         </section>
-        <div class="frame search-shell">
-            <form id="journey-form" class="panel search-panel" aria-label="Поиск поездки">
-                <div class="search-fields">
-                    <label class="field from-field">Откуда<input id="from" list="stop-options" placeholder="Остановка отправления" value="${escape(homeState.from)}" autocomplete="off" required></label>
-                    <button class="icon-button" id="swap" type="button" aria-label="Поменять остановки местами">${icon('swap')}</button>
-                    <label class="field to-field">Куда<input id="to" list="stop-options" placeholder="Остановка назначения" value="${escape(homeState.to)}" autocomplete="off"></label>
-                    <label class="field date-field">Дата<input id="travel-date" type="date" value="${escape(homeState.date || today)}" required></label>
-                    <label class="field time-field">Время<input id="travel-time" type="time" value="${escape(homeState.time || catalog.time.slice(0, 5))}" required></label>
-                    <button class="button primary search-submit" type="submit">${icon('search')} Найти</button>
-                </div>
-                <datalist id="stop-options"></datalist>
-                <p class="search-note">Оставьте «Куда» пустым, чтобы посмотреть отправления с остановки.</p>
-                <p class="error" id="search-error" role="alert"></p>
-            </form>
-        </div>
         <div class="frame home-grid">
             <section aria-labelledby="results-title">
                 <div class="section-head"><div><h2 id="results-title">Ближайшие отправления</h2><p id="results-subtitle"></p></div><span class="count-pill" id="result-count" hidden></span></div>
-                <div id="journeys" class="journeys" aria-live="polite"></div>
+                <div id="journeys" class="panel journeys" aria-live="polite"></div>
                 <div id="more" class="more-area"></div>
             </section>
             <section id="route-directory" aria-labelledby="directory-title">
@@ -91,7 +82,7 @@ export function showHome(initial) {
             resultCount.hidden = journeys.length === 0;
             resultCount.textContent = String(journeys.length);
             results.innerHTML = journeys.length ? journeys.slice(0, limit).map(item => journeyCard(item, direct)).join('')
-                : '<div class="panel empty"><p>На выбранное время в загруженном расписании рейсов нет. Попробуйте другую дату или время.</p></div>';
+                : '<div class="empty"><p>На выбранное время в загруженном расписании рейсов нет. Попробуйте другую дату или время.</p></div>';
             more.innerHTML = journeys.length > limit ? '<button class="button secondary" type="button">Показать ещё</button>' : '';
             more.querySelector('button')?.addEventListener('click', () => { limit += 12; display(); });
         }
@@ -137,7 +128,7 @@ export function showHome(initial) {
             return;
         }
         subtitle.textContent = `${station.name} · ${dateText(today)}`;
-        results.innerHTML = '<div class="panel empty"><p>Загружаем отправления…</p></div>';
+        results.innerHTML = '<div class="empty"><p>Загружаем отправления…</p></div>';
         const load = async () => {
             let when = today;
             let journeys = await get('/api/public/search', { date: when, time: catalog.time.slice(0, 5), from: station.code });
@@ -161,7 +152,7 @@ function journeyCard(item, direct) {
     else if (item.departureDelta < 0) badge = `<span class="badge waiting">Отправился с начальной остановки на ${Math.abs(item.departureDelta)} мин раньше</span>`;
     const nextDay = item.alight.slice(0, 10) !== item.board.slice(0, 10) ? '<small>прибытие на следующий день</small>' : '';
     const times = direct ? `${clockTime(item.board)} — ${clockTime(item.alight)}${nextDay}` : clockTime(item.board);
-    return `<article class="panel journey">
+    return `<article class="journey">
         ${chip(item.route)}<div><a class="trip-route" href="#route/${escape(item.route)}">${escape(direct ? item.destination : item.headsign)}</a>
         <small>${escape(direct ? item.origin : 'Отправление по расписанию')}</small></div><div class="times">${times}</div>${badge}
     </article>`;

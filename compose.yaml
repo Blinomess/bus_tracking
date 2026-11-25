@@ -1,6 +1,7 @@
 services:
   postgres:
     image: postgres:17
+    restart: unless-stopped
     environment:
       POSTGRES_DB: bustracking
       POSTGRES_USER: bustracking
@@ -8,15 +9,18 @@ services:
     volumes:
       - schedules:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "bustracking", "-d", "bustracking"]
-      interval: 3s
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "bustracking", "-d", "bustracking"]
+      interval: 4s
       timeout: 3s
       retries: 15
+      start_period: 10s
   web:
     build: .
+    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
+        restart: true
     environment:
       BUS_BIND: 0.0.0.0
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bustracking
@@ -25,5 +29,16 @@ services:
       BUS_DISPATCH_PASSWORD: ${BUS_DISPATCH_PASSWORD:-Dispatch-Serp15}
     ports:
       - "127.0.0.1:${BUS_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "2", "http://127.0.0.1:8080/api/health"]
+      interval: 4s
+      timeout: 3s
+      retries: 15
+      start_period: 20s
+  algorithms:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: python/Dockerfile
 volumes:
   schedules:

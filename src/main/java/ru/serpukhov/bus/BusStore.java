@@ -35,6 +35,11 @@ class BusStore {
         return jdbc.query("SELECT * FROM schedule_version ORDER BY effective_from DESC", this::mapVersion);
     }
 
+    boolean hasSchedule() {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+            "SELECT EXISTS (SELECT 1 FROM schedule_version)", Boolean.class));
+    }
+
     private Version mapVersion(ResultSet row, int n) throws SQLException {
         return new Version(row.getLong("id"), row.getObject("effective_from", LocalDate.class), row.getString("label"),
             row.getString("source"), row.getObject("imported_at", OffsetDateTime.class), row.getString("imported_by"));

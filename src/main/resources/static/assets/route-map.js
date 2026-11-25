@@ -89,19 +89,19 @@ export function drawMap(container, stops, choose) {
             width / 2 + (longitude - center[0]) * scale * longitudeFactor,
             height / 2 - (latitude - center[1]) * scale
         ];
-        ctx.fillStyle = '#edf0e8';
+        ctx.fillStyle = '#edf0f6';
         ctx.fillRect(0, 0, width, height);
         if (data) {
-            drawWays(ctx, data.parks, project, { fill: '#dce9d6' });
-            drawWays(ctx, data.water, project, { fill: '#badce4' });
-            drawWays(ctx, data.streams, project, { stroke: '#b2d7e1', width: 3 });
-            drawWays(ctx, data.minor, project, { stroke: '#fffefa', width: 1.25 * zoom });
-            drawWays(ctx, data.rail, project, { stroke: '#abb5ae', width: 1.2 });
-            drawWays(ctx, data.major, project, { stroke: '#d1d5c9', width: 4.4 * zoom });
-            drawWays(ctx, data.major, project, { stroke: '#fffbeb', width: 3.15 * zoom });
+            drawWays(ctx, data.parks, project, { fill: '#dce7e1' });
+            drawWays(ctx, data.water, project, { fill: '#c1ddf8' });
+            drawWays(ctx, data.streams, project, { stroke: '#a9d2f1', width: 3 });
+            drawWays(ctx, data.minor, project, { stroke: '#ffffff', width: 1.25 * zoom });
+            drawWays(ctx, data.rail, project, { stroke: '#a7b1c6', width: 1.2 });
+            drawWays(ctx, data.major, project, { stroke: '#c9d1e0', width: 4.4 * zoom });
+            drawWays(ctx, data.major, project, { stroke: '#fff9ec', width: 3.15 * zoom });
         }
         drawWays(ctx, [points], project, { stroke: '#ffffff', width: 5.2 });
-        drawWays(ctx, [points], project, { stroke: '#137355', width: 2.8 });
+        drawWays(ctx, [points], project, { stroke: '#284de6', width: 2.8 });
         for (const marker of markers.values()) {
             const [x, y] = project(marker.point);
             marker.button.style.left = x + 'px';

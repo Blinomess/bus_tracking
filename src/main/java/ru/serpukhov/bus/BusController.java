@@ -15,9 +15,12 @@ import java.util.Map;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.availability.ApplicationAvailability;
+import org.springframework.boot.availability.ReadinessState;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
+import org.springframework.dao.DataAccessException;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -53,13 +56,30 @@ class BusController {
     private final StaffService staff;
     private final ObjectMapper json;
     private final Clock clock;
+    private final ApplicationAvailability availability;
 
-    BusController(ScheduleService schedules, BusStore store, StaffService staff, ObjectMapper json, Clock clock) {
+    BusController(ScheduleService schedules, BusStore store, StaffService staff, ObjectMapper json, Clock clock,
+                  ApplicationAvailability availability) {
         this.schedules = schedules;
         this.store = store;
         this.staff = staff;
         this.json = json;
         this.clock = clock;
+        this.availability = availability;
+    }
+
+    @GetMapping("/api/health")
+    ResponseEntity<Map<String, String>> health() {
+        boolean ready = false;
+        if (availability.getReadinessState() == ReadinessState.ACCEPTING_TRAFFIC) {
+            try {
+                ready = store.hasSchedule();
+            } catch (DataAccessException ignored) {
+                return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("status", "unavailable"));
+            }
+        }
+        return ready ? ResponseEntity.ok(Map.of("status", "ready"))
+            : ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("status", "unavailable"));
     }
 
     @Bean

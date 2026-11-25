@@ -43,7 +43,7 @@ class StaffSecurity {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/admin/**").access(role(staff, "ADMIN"))
                 .requestMatchers("/api/dispatch/**").access(role(staff, "DISPATCH"))
-                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/assets/**", "/api/public/**", "/api/session",
+                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/assets/**", "/api/public/**", "/api/session", "/api/health",
                     "/error").permitAll()
                 .requestMatchers(HttpMethod.POST, "/login", "/logout").permitAll()
                 .anyRequest().denyAll())
