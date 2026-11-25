@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: bustracking
+      POSTGRES_USER: bustracking
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bus-local-only}
+    volumes:
+      - schedules:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "bustracking", "-d", "bustracking"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  web:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      BUS_BIND: 0.0.0.0
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bustracking
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-bus-local-only}
+      BUS_ADMIN_PASSWORD: ${BUS_ADMIN_PASSWORD:-Admin-Serp15}
+      BUS_DISPATCH_PASSWORD: ${BUS_DISPATCH_PASSWORD:-Dispatch-Serp15}
+    ports:
+      - "127.0.0.1:${BUS_PORT:-8080}:8080"
+volumes:
+  schedules:

@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-27",
+  "now": "2026-11-27T10:00:00",
+  "schedule": {
+    "label": "Проверочный набор",
+    "source": "Синтетические тестовые данные",
+    "stops": [
+      {"code": "station", "name": "Станция Серпухов"},
+      {"code": "square", "name": "Площадь Революции"},
+      {"code": "zaharkina", "name": "Улица Захаркина"},
+      {"code": "chekhova", "name": "Улица Чехова"}
+    ],
+    "routes": [
+      {"code": "6", "name": "Маршрут 6", "source": "Тест"},
+      {"code": "15", "name": "Кольцевой маршрут 15", "source": "Тест"}
+    ],
+    "trips": [
+      {"code": "15-loop", "route": "15", "headsign": "Кольцевой", "days": 127,
+        "calls": [{"stop": "station", "minute": 480}, {"stop": "square", "minute": 490},
+          {"stop": "zaharkina", "minute": 500}, {"stop": "square", "minute": 510},
+          {"stop": "station", "minute": 520}]},
+      {"code": "6-cancelled", "route": "6", "headsign": "Улица Чехова", "days": 31,
+        "calls": [{"stop": "station", "minute": 537}, {"stop": "chekhova", "minute": 550}]},
+      {"code": "6-interrupted", "route": "6", "headsign": "Улица Чехова", "days": 31,
+        "calls": [{"stop": "station", "minute": 555}, {"stop": "chekhova", "minute": 565}]},
+      {"code": "6-overnight", "route": "6", "headsign": "Площадь Революции", "days": 31,
+        "calls": [{"stop": "station", "minute": 1435}, {"stop": "chekhova", "minute": 1444},
+          {"stop": "square", "minute": 1449}]}
+    ]
+  },
+  "events": {
+    "15-loop": {"departure": "2026-11-27T08:07:00", "arrival": "2026-11-27T08:40:00"},
+    "6-cancelled": {"outcome": "CANCELLED", "reason": "Учебный сценарий"},
+    "6-interrupted": {"departure": "2026-11-27T09:13:00", "outcome": "INTERRUPTED", "reason": "Учебный сценарий"}
+  },
+  "searches": [
+    {"label": "Первый проезд площади", "offset": 0, "time": "08:00", "from": "square", "to": "zaharkina",
+      "board": "2026-11-27T08:10:00", "alight": "2026-11-27T08:20:00"},
+    {"label": "Второй проезд площади", "offset": 0, "time": "08:00", "from": "zaharkina", "to": "square",
+      "board": "2026-11-27T08:20:00", "alight": "2026-11-27T08:30:00"},
+    {"label": "Посадка после полуночи", "offset": 1, "time": "00:00", "from": "chekhova", "to": "square",
+      "board": "2026-11-28T00:04:00", "alight": "2026-11-28T00:09:00"}
+  ],
+  "summary": {
+    "planned": 1, "awaiting": 0, "inProgress": 0, "completed": 1, "cancelled": 1, "interrupted": 1,
+    "departedEarly": 1, "departedOnTime": 0, "departedLate": 1,
+    "arrivedEarly": 0, "arrivedOnTime": 1, "arrivedLate": 0
+  }
+}

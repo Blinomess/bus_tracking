@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#11392d">
+    <meta name="description" content="Расписание городских автобусов Серпухова и поиск прямых рейсов.">
+    <title>Автобусы Серпухова</title>
+    <link rel="stylesheet" href="/assets/site.css">
+    <script type="module" src="/assets/site.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#content">К содержанию</a>
+    <header class="topbar">
+        <div class="frame header-inner">
+            <a class="brand" href="#home">
+                <span class="brand-icon" data-icon="bus" aria-hidden="true"></span>
+                <span>Автобусы <strong>Серпухова</strong></span>
+            </a>
+            <nav class="primary-nav" aria-label="Разделы">
+                <a href="#home" data-nav="home">Поиск поездки</a>
+                <a href="#routes" data-nav="routes">Маршруты</a>
+            </nav>
+            <a class="staff-link" href="#staff" aria-label="Вход для сотрудников"><span data-icon="user" aria-hidden="true"></span><span id="staff-label">Вход для сотрудников</span><span id="staff-label-mobile" aria-hidden="true">Вход</span></a>
+        </div>
+    </header>
+    <main id="content" tabindex="-1" aria-busy="true">
+        <div class="frame page-pad"><p role="status">Загружаем расписание…</p></div>
+    </main>
+    <footer class="footer">
+        <div class="frame footer-inner">
+            <span>Автобусы Серпухова</span>
+            <span>Учебный сервис · Время московское</span>
+        </div>
+    </footer>
+    <noscript><p class="frame">Для работы расписания включите JavaScript в браузере.</p></noscript>
+</body>
+</html>
