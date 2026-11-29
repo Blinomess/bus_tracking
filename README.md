@@ -51,9 +51,3 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q python
 python python/bus_schedule.py --date 2026-11-25 search --from "Станция Серпухов" --to "Улица Захаркина" --time 08:00
 ```
-
-## Иллюстрация главной страницы
-
-[Изображение автобуса](src/main/resources/static/assets/serpukhov-bus.jpg) создано встроенным ImageGen и сохранено в проекте в оптимизированном JPEG.
-
-> Use case: photorealistic-natural. Asset type: editorial hero photograph for a local Russian transit web app. Landscape 3:2 frame. A single modern low-floor city bus with an off-white body, rich cobalt-blue lower panels and dark windows, three-quarter front view, occupying the middle and slightly right of the frame. The bus is on a paved street in a quiet historic Moscow Oblast town inspired by Serpukhov, with low warm stone buildings and subtle autumn trees. Late afternoon light, pale blue sky, warm pavement, restrained blues and terracotta, realistic documentary travel photography. Keep the bus readable in a central crop with generous margins. No legible signs, no logos, no watermarks, no interface, no text.

@@ -101,7 +101,7 @@ export function drawMap(container, stops, choose) {
             drawWays(ctx, data.major, project, { stroke: '#fff9ec', width: 3.15 * zoom });
         }
         drawWays(ctx, [points], project, { stroke: '#ffffff', width: 5.2 });
-        drawWays(ctx, [points], project, { stroke: '#284de6', width: 2.8 });
+        drawWays(ctx, [points], project, { stroke: '#354cf5', width: 2.8 });
         for (const marker of markers.values()) {
             const [x, y] = project(marker.point);
             marker.button.style.left = x + 'px';

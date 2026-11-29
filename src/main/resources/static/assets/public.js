@@ -8,17 +8,26 @@ export function showHome(initial) {
     let activeSearch = 0;
     const today = catalog.date;
     setPage(`
-        <section class="frame hero">
-            <div class="hero-content">
-                <div class="kicker">${icon('map')} Московская область</div>
-                <h1>Городские автобусы<br><span>Серпухова</span></h1>
-                <p class="hero-lead">Найдите прямой рейс и узнайте время отправления.</p>
-                <form id="journey-form" class="panel search-panel" aria-label="Поиск поездки">
+        <div class="frame home-grid">
+            <div class="home-main">
+                <header class="home-heading">
+                    <p class="kicker">${icon('map')} Московская область</p>
+                    <h1>Автобусы<br><span>Серпухова</span></h1>
+                    <p class="home-lead">Городские маршруты и расписание по остановкам.</p>
+                </header>
+                <form id="journey-form" class="panel search-panel" aria-labelledby="planner-title">
+                    <h2 id="planner-title">Найти поездку</h2>
                     <div class="search-fields">
                         <div class="search-stops">
-                            <label class="field from-field">Откуда<input id="from" list="stop-options" placeholder="Остановка отправления" value="${escape(homeState.from)}" autocomplete="off" required></label>
+                            <label class="field stop-input from-field">
+                                <span class="input-stop-dot" aria-hidden="true"></span><span>Откуда</span>
+                                <input id="from" list="stop-options" placeholder="Найти остановку" value="${escape(homeState.from)}" autocomplete="off" required>
+                            </label>
+                            <label class="field stop-input to-field">
+                                <span class="input-stop-dot" aria-hidden="true"></span><span>Куда</span>
+                                <input id="to" list="stop-options" placeholder="Найти остановку" value="${escape(homeState.to)}" autocomplete="off">
+                            </label>
                             <button class="icon-button" id="swap" type="button" aria-label="Поменять остановки местами">${icon('swap')}</button>
-                            <label class="field to-field">Куда<input id="to" list="stop-options" placeholder="Остановка назначения" value="${escape(homeState.to)}" autocomplete="off"></label>
                         </div>
                         <div class="search-timing">
                             <label class="field">Дата<input id="travel-date" type="date" value="${escape(homeState.date || today)}" required></label>
@@ -30,20 +39,21 @@ export function showHome(initial) {
                     <p class="search-note">Оставьте «Куда» пустым, чтобы посмотреть отправления с остановки.</p>
                     <p class="error" id="search-error" role="alert"></p>
                 </form>
+                <section class="results-section" aria-labelledby="results-title">
+                    <div class="section-head"><div><h2 id="results-title">Ближайшие отправления</h2><p id="results-subtitle"></p></div><span class="count-pill" id="result-count" hidden></span></div>
+                    <div id="journeys" class="panel journeys" aria-live="polite"></div>
+                    <div id="more" class="more-area"></div>
+                </section>
             </div>
-            <div class="hero-visual"><img src="/assets/serpukhov-bus.jpg" width="1200" height="800" alt="" loading="lazy"></div>
-        </section>
-        <div class="frame home-grid">
-            <section aria-labelledby="results-title">
-                <div class="section-head"><div><h2 id="results-title">Ближайшие отправления</h2><p id="results-subtitle"></p></div><span class="count-pill" id="result-count" hidden></span></div>
-                <div id="journeys" class="panel journeys" aria-live="polite"></div>
-                <div id="more" class="more-area"></div>
-            </section>
-            <section id="route-directory" aria-labelledby="directory-title">
-                <div class="section-head"><div><h2 id="directory-title">Маршруты</h2><p id="directory-date"></p></div></div>
-                <div class="panel route-list" id="route-list"></div>
-                <p class="source-note">Учебная выборка городских маршрутов.</p>
-            </section>
+            <aside id="route-directory" class="route-board" aria-labelledby="directory-title">
+                <div class="board-head">
+                    <span class="board-icon">${icon('bus')}</span>
+                    <h2 id="directory-title">Маршруты</h2>
+                    <p id="directory-date"></p>
+                </div>
+                <div class="route-list" id="route-list"></div>
+                <p class="board-note">Учебная выборка городских маршрутов</p>
+            </aside>
         </div>`);
 
     const form = document.querySelector('#journey-form');
@@ -150,11 +160,17 @@ function journeyCard(item, direct) {
     else if (item.outcome === 'INTERRUPTED') badge = '<span class="badge danger">Рейс прерван</span>';
     else if (item.departureDelta > 0) badge = `<span class="badge waiting">Отправился с начальной остановки на ${item.departureDelta} мин позже</span>`;
     else if (item.departureDelta < 0) badge = `<span class="badge waiting">Отправился с начальной остановки на ${Math.abs(item.departureDelta)} мин раньше</span>`;
-    const nextDay = item.alight.slice(0, 10) !== item.board.slice(0, 10) ? '<small>прибытие на следующий день</small>' : '';
-    const times = direct ? `${clockTime(item.board)} — ${clockTime(item.alight)}${nextDay}` : clockTime(item.board);
+    const overnight = item.alight.slice(0, 10) !== item.board.slice(0, 10);
+    const times = `<div class="trip-timing">
+        <div class="trip-time"><time datetime="${escape(item.board)}">${clockTime(item.board)}</time>
+            <span class="trip-time-label">${direct ? 'Посадка' : 'По расписанию'}</span></div>
+        ${direct ? `<span class="time-divider" aria-hidden="true"></span>
+            <div class="trip-time"><time datetime="${escape(item.alight)}">${clockTime(item.alight)}</time>
+            <span class="trip-time-label">${overnight ? 'На следующий день' : 'Высадка'}</span></div>` : ''}
+    </div>`;
     return `<article class="journey">
         ${chip(item.route)}<div><a class="trip-route" href="#route/${escape(item.route)}">${escape(direct ? item.destination : item.headsign)}</a>
-        <small>${escape(direct ? item.origin : 'Отправление по расписанию')}</small></div><div class="times">${times}</div>${badge}
+        ${direct ? `<small>${escape(item.origin)}</small>` : ''}</div>${times}${badge}
     </article>`;
 }
 
