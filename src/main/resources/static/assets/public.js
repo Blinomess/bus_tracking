@@ -45,14 +45,12 @@ export function showHome(initial) {
                     <div id="more" class="more-area"></div>
                 </section>
             </div>
-            <aside id="route-directory" class="route-board" aria-labelledby="directory-title">
-                <div class="board-head">
-                    <span class="board-icon">${icon('bus')}</span>
+            <aside id="route-directory" class="panel route-board" aria-labelledby="directory-title">
+                <header class="board-head">
                     <h2 id="directory-title">Маршруты</h2>
                     <p id="directory-date"></p>
-                </div>
-                <div class="route-list" id="route-list"></div>
-                <p class="board-note">Учебная выборка городских маршрутов</p>
+                </header>
+                <ul class="route-list" id="route-list"></ul>
             </aside>
         </div>`);
 
@@ -74,9 +72,9 @@ export function showHome(initial) {
         stopOptions.innerHTML = catalog.stops.map(stop => `<option value="${escape(stop.name)}"></option>`).join('');
         directoryDate.textContent = dateText(catalog.date);
         directory.innerHTML = catalog.routes.length ? catalog.routes.map(route => `
-            <a class="route-link" href="#route/${escape(route.code)}">${chip(route.code)}
-                <span class="route-title">${escape(route.name)}</span>${icon('map')}
-            </a>`).join('') : '<p class="empty">На эту дату расписание не загружено.</p>';
+            <li><a class="route-link" href="#route/${escape(route.code)}">
+                ${chip(route.code)}<span class="route-title">${escape(route.name)}</span>
+            </a></li>`).join('') : '<li class="empty">На эту дату расписание не загружено.</li>';
     }
 
     async function updateCatalog() {

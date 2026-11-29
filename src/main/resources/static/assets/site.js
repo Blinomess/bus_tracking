@@ -10,13 +10,6 @@ async function navigate() {
     if (page === 'content') return;
     const current = () => id === renderId;
     root.setAttribute('aria-busy', 'true');
-    document.querySelectorAll('[data-nav]').forEach(link => {
-        if (link.dataset.nav === (page === 'route' || page === 'routes' ? 'routes' : page)) {
-            link.setAttribute('aria-current', 'page');
-        } else {
-            link.removeAttribute('aria-current');
-        }
-    });
     try {
         const catalog = await get('/api/public/catalog');
         if (!current()) return;
