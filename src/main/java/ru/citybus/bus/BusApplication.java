@@ -1,4 +1,4 @@
-package ru.serpukhov.bus;
+package ru.citybus.bus;
 
 import java.time.Clock;
 import java.time.ZoneId;

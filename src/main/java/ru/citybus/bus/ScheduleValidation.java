@@ -1,6 +1,6 @@
-package ru.serpukhov.bus;
+package ru.citybus.bus;
 
-import static ru.serpukhov.bus.Model.*;
+import static ru.citybus.bus.Model.*;
 
 import java.util.HashSet;
 import java.util.List;

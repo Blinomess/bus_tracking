@@ -157,7 +157,7 @@ textarea { min-height: 84px; resize: vertical; }
 .map-pin[aria-pressed="true"] { background: #7b4d0b; z-index: 1; transform: translate(-50%,-50%) scale(1.25); }
 .map-credit { position: absolute; right: 0; bottom: 0; padding: 4px 7px; background: #fffffff0; font-size: .8125rem; }
 .map-credit a { color: var(--accent-dark); }
-.map-controls { position: absolute; z-index: 2; top: 10px; right: 10px; display: grid; gap: 5px; }
+.map-controls { position: absolute; z-index: 2; top: 10px; left: 10px; display: grid; gap: 5px; }
 .map-controls button { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 8px; background: white; font-size: 1.25rem; }
 .map-pin[hidden] { display: none; }
 .map-coverage { position: absolute; left: 0; bottom: 0; padding: 4px 7px; background: #fffffff0; font-size: .8125rem; }

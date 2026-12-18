@@ -5,10 +5,10 @@
     "label": "Проверочный набор",
     "source": "Синтетические тестовые данные",
     "stops": [
-      {"code": "station", "name": "Станция Серпухов"},
-      {"code": "square", "name": "Площадь Революции"},
-      {"code": "zaharkina", "name": "Улица Захаркина"},
-      {"code": "chekhova", "name": "Улица Чехова"}
+      {"code": "station", "name": "Вокзал"},
+      {"code": "square", "name": "Центральная площадь"},
+      {"code": "park", "name": "Парковая улица"},
+      {"code": "school", "name": "Школьная улица"}
     ],
     "routes": [
       {"code": "6", "name": "Маршрут 6", "source": "Тест"},
@@ -17,14 +17,14 @@
     "trips": [
       {"code": "15-loop", "route": "15", "headsign": "Кольцевой", "days": 127,
         "calls": [{"stop": "station", "minute": 480}, {"stop": "square", "minute": 490},
-          {"stop": "zaharkina", "minute": 500}, {"stop": "square", "minute": 510},
+          {"stop": "park", "minute": 500}, {"stop": "square", "minute": 510},
           {"stop": "station", "minute": 520}]},
-      {"code": "6-cancelled", "route": "6", "headsign": "Улица Чехова", "days": 31,
-        "calls": [{"stop": "station", "minute": 537}, {"stop": "chekhova", "minute": 550}]},
-      {"code": "6-interrupted", "route": "6", "headsign": "Улица Чехова", "days": 31,
-        "calls": [{"stop": "station", "minute": 555}, {"stop": "chekhova", "minute": 565}]},
-      {"code": "6-overnight", "route": "6", "headsign": "Площадь Революции", "days": 31,
-        "calls": [{"stop": "station", "minute": 1435}, {"stop": "chekhova", "minute": 1444},
+      {"code": "6-cancelled", "route": "6", "headsign": "Школьная улица", "days": 31,
+        "calls": [{"stop": "station", "minute": 537}, {"stop": "school", "minute": 550}]},
+      {"code": "6-interrupted", "route": "6", "headsign": "Школьная улица", "days": 31,
+        "calls": [{"stop": "station", "minute": 555}, {"stop": "school", "minute": 565}]},
+      {"code": "6-overnight", "route": "6", "headsign": "Центральная площадь", "days": 31,
+        "calls": [{"stop": "station", "minute": 1435}, {"stop": "school", "minute": 1444},
           {"stop": "square", "minute": 1449}]}
     ]
   },
@@ -34,11 +34,11 @@
     "6-interrupted": {"departure": "2026-11-27T09:13:00", "outcome": "INTERRUPTED", "reason": "Учебный сценарий"}
   },
   "searches": [
-    {"label": "Первый проезд площади", "offset": 0, "time": "08:00", "from": "square", "to": "zaharkina",
+    {"label": "Первый проезд площади", "offset": 0, "time": "08:00", "from": "square", "to": "park",
       "board": "2026-11-27T08:10:00", "alight": "2026-11-27T08:20:00"},
-    {"label": "Второй проезд площади", "offset": 0, "time": "08:00", "from": "zaharkina", "to": "square",
+    {"label": "Второй проезд площади", "offset": 0, "time": "08:00", "from": "park", "to": "square",
       "board": "2026-11-27T08:20:00", "alight": "2026-11-27T08:30:00"},
-    {"label": "Посадка после полуночи", "offset": 1, "time": "00:00", "from": "chekhova", "to": "square",
+    {"label": "Посадка после полуночи", "offset": 1, "time": "00:00", "from": "school", "to": "square",
       "board": "2026-11-28T00:04:00", "alight": "2026-11-28T00:09:00"}
   ],
   "summary": {

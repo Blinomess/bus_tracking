@@ -1,8 +1,15 @@
-let cityPromise;
+let mapRequest;
 
 function cityMap() {
-    cityPromise ??= fetch('/assets/serpukhov-map.json').then(response => response.ok ? response.json() : null).catch(() => null);
-    return cityPromise;
+    mapRequest ??= fetch(new URL('./city-map.json', import.meta.url))
+        .then(response => response.ok ? response.json() : null)
+        .catch(() => null);
+    return mapRequest;
+}
+
+function inMapArea([longitude, latitude]) {
+    // Bounds of the four map extracts packaged with the app.
+    return longitude >= 37.346 && longitude <= 37.488 && latitude >= 54.877 && latitude <= 54.956;
 }
 
 export function drawMap(container, stops, choose) {
@@ -18,8 +25,15 @@ export function drawMap(container, stops, choose) {
     if (located.length < points.length) {
         const hint = document.createElement('span');
         hint.className = 'map-coverage';
-        hint.textContent = `На карте ${located.length} из ${points.length} остановок`;
+        hint.textContent = `Координаты: ${located.length} из ${points.length}`;
         container.append(hint);
+    }
+    const gaps = [];
+    let lastPoint;
+    for (const [index, point] of points.entries()) {
+        if (!point) continue;
+        if (lastPoint && !points[index - 1]) gaps.push([lastPoint, point]);
+        lastPoint = point;
     }
 
     const controls = document.createElement('div');
@@ -71,7 +85,7 @@ export function drawMap(container, stops, choose) {
             marker.button.textContent = labelIndex + 1;
             marker.button.title = stops[labelIndex].name;
         }
-        if (zoom > 1) paint();
+        paint();
     }
 
     function paint() {
@@ -89,24 +103,27 @@ export function drawMap(container, stops, choose) {
             width / 2 + (longitude - center[0]) * scale * longitudeFactor,
             height / 2 - (latitude - center[1]) * scale
         ];
-        ctx.fillStyle = '#edf0f6';
+        ctx.fillStyle = data ? '#eeede7' : '#edf0f6';
         ctx.fillRect(0, 0, width, height);
-        if (data) {
-            drawWays(ctx, data.parks, project, { fill: '#dce7e1' });
-            drawWays(ctx, data.water, project, { fill: '#c1ddf8' });
-            drawWays(ctx, data.streams, project, { stroke: '#a9d2f1', width: 3 });
-            drawWays(ctx, data.minor, project, { stroke: '#ffffff', width: 1.25 * zoom });
-            drawWays(ctx, data.rail, project, { stroke: '#a7b1c6', width: 1.2 });
-            drawWays(ctx, data.major, project, { stroke: '#c9d1e0', width: 4.4 * zoom });
-            drawWays(ctx, data.major, project, { stroke: '#fff9ec', width: 3.15 * zoom });
-        }
-        drawWays(ctx, [points], project, { stroke: '#ffffff', width: 5.2 });
-        drawWays(ctx, [points], project, { stroke: '#354cf5', width: 2.8 });
-        for (const marker of markers.values()) {
+        if (data) paintCityMap(ctx, data, project, zoom);
+        drawWays(ctx, [points], project, { stroke: '#ffffff', width: 7 });
+        drawWays(ctx, [points], project, { stroke: '#354cf5', width: 4.1 });
+        ctx.setLineDash([6, 6]);
+        drawWays(ctx, gaps, project, { stroke: '#354cf5', width: 2.8 });
+        ctx.setLineDash([]);
+
+        const ordered = [...markers.values()];
+        const active = ordered.findIndex(marker => marker.indices.includes(selected));
+        if (active > 0) ordered.unshift(...ordered.splice(active, 1));
+        const visible = [];
+        for (const marker of ordered) {
             const [x, y] = project(marker.point);
             marker.button.style.left = x + 'px';
             marker.button.style.top = y + 'px';
-            marker.button.hidden = x < 8 || x > width - 8 || y < 8 || y > height - 8;
+            const outside = x < 13 || x > width - 13 || y < 13 || y > height - 13;
+            const overlaps = visible.some(([px, py]) => Math.hypot(x - px, y - py) < 29);
+            marker.button.hidden = outside || overlaps;
+            if (!marker.button.hidden) visible.push([x, y]);
         }
         zoomIn.disabled = zoom >= 3;
         zoomOut.disabled = zoom <= 1;
@@ -117,12 +134,34 @@ export function drawMap(container, stops, choose) {
         else observer.disconnect();
     });
     observer.observe(container);
-    cityMap().then(value => { data = value; paint(); });
+    if (located.every(inMapArea)) {
+        cityMap().then(value => {
+            if (!value || closed || !container.isConnected) return;
+            data = value;
+            const attribution = document.createElement('a');
+            attribution.href = 'https://www.openstreetmap.org/copyright';
+            attribution.target = '_blank';
+            attribution.rel = 'noopener';
+            attribution.textContent = 'OpenStreetMap';
+            container.querySelector('.map-credit').replaceChildren('© ', attribution);
+            paint();
+        });
+    }
     paint();
     return {
         dispose() { closed = true; observer.disconnect(); },
         select
     };
+}
+
+function paintCityMap(ctx, data, project, zoom) {
+    drawWays(ctx, data.parks, project, { fill: '#d3e2ca' });
+    drawWays(ctx, data.water, project, { fill: '#abd2e3' });
+    drawWays(ctx, data.streams, project, { stroke: '#abd2e3', width: 2.5 * zoom });
+    drawWays(ctx, data.minor, project, { stroke: '#fffefa', width: 1.6 * zoom });
+    drawWays(ctx, data.rail, project, { stroke: '#a5adb7', width: 1.2 });
+    drawWays(ctx, data.major, project, { stroke: '#d4c9b3', width: 4.2 * zoom });
+    drawWays(ctx, data.major, project, { stroke: '#fff8e6', width: 2.7 * zoom });
 }
 
 function drawWays(ctx, paths, project, style) {

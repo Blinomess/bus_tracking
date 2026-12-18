@@ -1,6 +1,6 @@
-package ru.serpukhov.bus;
+package ru.citybus.bus;
 
-import static ru.serpukhov.bus.Model.*;
+import static ru.citybus.bus.Model.*;
 
 import java.io.IOException;
 import java.time.Clock;
@@ -85,7 +85,7 @@ class BusController {
     @Bean
     ApplicationRunner importInitialSchedule() {
         return args -> {
-            try (var input = new ClassPathResource("data/serpukhov.json").getInputStream()) {
+            try (var input = new ClassPathResource("data/demo-schedule.json").getInputStream()) {
                 schedules.seed(json.readValue(input, Schedule.class));
             }
         };
@@ -174,8 +174,8 @@ class BusController {
     @GetMapping("/api/admin/template")
     ResponseEntity<Resource> template() {
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON)
-            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=serpukhov.json")
-            .body(new ClassPathResource("data/serpukhov.json"));
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=demo-schedule.json")
+            .body(new ClassPathResource("data/demo-schedule.json"));
     }
 
     @PostMapping(value = "/api/admin/versions", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

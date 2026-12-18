@@ -11,8 +11,7 @@ export function showHome(initial) {
         <div class="frame home-grid">
             <div class="home-main">
                 <header class="home-heading">
-                    <p class="kicker">${icon('map')} Московская область</p>
-                    <h1>Автобусы<br><span>Серпухова</span></h1>
+                    <h1>Городские<br><span>автобусы</span></h1>
                     <p class="home-lead">Городские маршруты и расписание по остановкам.</p>
                 </header>
                 <form id="journey-form" class="panel search-panel" aria-labelledby="planner-title">
@@ -130,7 +129,7 @@ export function showHome(initial) {
     if (homeState.from) {
         submit().catch(failure => errorMessage(error, failure.message));
     } else {
-        const station = chooseStop('Станция Серпухов') || catalog.stops[0];
+        const station = chooseStop('Вокзал') || catalog.stops[0];
         if (!station) {
             showJourneys([], false);
             return;
@@ -226,7 +225,7 @@ export async function showRoute(catalog, code, isCurrent) {
                 `<li><button type="button" class="stop-button" data-stop="${index}" aria-pressed="false"><span class="stop-dot"></span>${escape(stop.name)}</button></li>`).join('')}</ol></section>
             <section class="panel route-side" aria-label="Карта и расписание остановки">
                 <div class="map" aria-label="Карта остановок"><canvas aria-hidden="true"></canvas><div class="map-pins"></div>
-                    <span class="map-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span></div>
+                    <span class="map-credit">Схема остановок</span></div>
                 <div class="map-times"></div>
             </section></div>`;
         const buttons = [...body.querySelectorAll('[data-stop]')];

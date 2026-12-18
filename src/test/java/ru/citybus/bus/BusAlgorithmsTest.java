@@ -1,7 +1,7 @@
-package ru.serpukhov.bus;
+package ru.citybus.bus;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static ru.serpukhov.bus.Model.*;
+import static ru.citybus.bus.Model.*;
 
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -75,7 +75,7 @@ class BusAlgorithmsTest {
 
     @Test
     void checksSeedAndRejectsReversedTime() throws Exception {
-        Schedule seed = JSON.readValue(Path.of("data", "serpukhov.json").toFile(), Schedule.class);
+        Schedule seed = JSON.readValue(Path.of("data", "demo-schedule.json").toFile(), Schedule.class);
         assertDoesNotThrow(() -> ScheduleValidation.validate(seed));
         assertEquals(List.of("6", "8", "10", "15"), seed.routes().stream().map(Route::code).toList());
         Schedule malformed = new Schedule("Тест", "Тест", List.copyOf(snapshot.stops().values()),

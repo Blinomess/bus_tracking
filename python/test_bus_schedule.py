@@ -30,7 +30,7 @@ def test_journal():
 
 
 def test_schedule_differences_between_days():
-    schedule = json.loads((DATA / "serpukhov.json").read_text(encoding="utf-8"))
+    schedule = json.loads((DATA / "demo-schedule.json").read_text(encoding="utf-8"))
     weekday = planned_trips(schedule, DAY)
     saturday = planned_trips(schedule, DAY + timedelta(days=1))
     assert {item["route"] for item in weekday} == {"6", "8", "10", "15"}

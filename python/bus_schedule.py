@@ -144,7 +144,7 @@ def read_events(path):
 
 
 def main():
-    data_path = Path(__file__).resolve().parent.parent / "data" / "serpukhov.json"
+    data_path = Path(__file__).resolve().parent.parent / "data" / "demo-schedule.json"
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--schedule", type=Path, default=data_path)
     parser.add_argument("--events", type=Path)

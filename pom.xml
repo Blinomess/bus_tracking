@@ -7,7 +7,7 @@
         <version>3.5.7</version>
         <relativePath/>
     </parent>
-    <groupId>ru.serpukhov</groupId>
+    <groupId>ru.citybus</groupId>
     <artifactId>bustracking</artifactId>
     <version>1.0.0</version>
     <properties>

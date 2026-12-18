@@ -85,7 +85,7 @@ try {
         & (Join-Path $PostgresBin 'createdb.exe') -h 127.0.0.1 -p $DatabasePort -U bustracking -w bustracking
         if ($LASTEXITCODE -ne 0) { throw 'Could not create the project database.' }
     }
-    Write-Host "Avtobusy Serpukhova: http://127.0.0.1:$WebPort"
+    Write-Host "City buses: http://127.0.0.1:$WebPort"
     $env:SPRING_DATASOURCE_PASSWORD = $password
     $options = @("--spring.datasource.url=jdbc:postgresql://127.0.0.1:$DatabasePort/bustracking",
         "--server.port=$WebPort", '--server.address=127.0.0.1')

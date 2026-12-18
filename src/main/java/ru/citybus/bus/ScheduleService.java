@@ -1,7 +1,7 @@
-package ru.serpukhov.bus;
+package ru.citybus.bus;
 
-import static ru.serpukhov.bus.Model.*;
-import static ru.serpukhov.bus.ScheduleValidation.require;
+import static ru.citybus.bus.Model.*;
+import static ru.citybus.bus.ScheduleValidation.require;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -42,6 +42,17 @@ class ScheduleService {
         if (store.versions().isEmpty()) {
             ScheduleValidation.validate(schedule);
             store.insertSchedule(schedule, LocalDate.of(2026, 11, 25), "initial-load");
+            return;
+        }
+        LocalDate date = today();
+        Version current = store.version(date);
+        if (current != null && current.effectiveFrom().isBefore(date)
+                && "initial-load".equals(current.importedBy())
+                && "Городские автобусы · демонстрация".equals(current.label())
+                && "Демонстрационное расписание".equals(current.source())
+                && !store.hasRecordsAffectedBy(date)) {
+            ScheduleValidation.validate(schedule);
+            store.insertSchedule(schedule, date, "initial-load");
         }
     }
 
